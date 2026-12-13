@@ -2,7 +2,7 @@
 
 T3 Code에서 OmO를 Pi RPC로 실행하는 비공식 어댑터입니다. 한 스레드에서 작업 순서를 계획하고, 서로 독립적인 작업을 T3 서브에이전트에게 동시에 맡길 수 있습니다. 개별 작업은 T3 하위 스레드에서 확인하고, 전체 진행 상황은 필요할 때 DAG 패널로 열어 보세요.
 
-[English](README.md) · [개인정보 및 보안 안내](SECURITY.md)
+[English](README.md) · [개인정보 및 보안 안내](SECURITY.md) · [MIT 라이선스](LICENSE)
 
 ## 어떤 일을 할 수 있나요?
 

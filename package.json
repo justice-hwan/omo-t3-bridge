@@ -1,6 +1,7 @@
 {
   "name": "omo-t3-bridge",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "check": "tsc --noEmit && bun test",
     "test": "bun test",

@@ -2,7 +2,7 @@
 
 An unofficial adapter that runs OmO in T3 Code through the Pi RPC driver. A coordinator can schedule a dependency graph of real T3 subagents. Open a child thread to follow its work, or request a local DAG panel to see the whole run.
 
-[한국어 안내](README.ko.md) · [Privacy and reporting](SECURITY.md)
+[한국어 안내](README.ko.md) · [Privacy and reporting](SECURITY.md) · [MIT License](LICENSE)
 
 ## What it does
 
