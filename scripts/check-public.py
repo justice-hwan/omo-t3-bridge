@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ALLOWED = frozenset("""
 .gitignore README.md README.ko.md SECURITY.md LICENSE LICENSE.md
 bridge.ts catalog.ts dag-files.ts dag-model.ts dag-panel.ts integration.ts workflow.ts
+coordinator.ts coordinator.test.ts validation.ts
 bridge.test.ts bridge.process.test.ts dag-panel.test.ts integration.test.ts routing.test.ts workflow.test.ts
 package.json bun.lock tsconfig.json install-bridge.py scripts/check-public.py
 support/install-lsp.sh support/lsp/package.json support/lsp/package-lock.json tests/installer.py

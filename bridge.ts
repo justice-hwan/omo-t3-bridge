@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import { install, type Pi } from './integration';
+import { reports } from './workflow';
 
 type Fields = Readonly<Record<string, unknown>>;
 
@@ -118,18 +119,24 @@ export class DelegationWake {
       }
       if (!record(receipt)) continue;
       const { taskId, childThreadId, status, next } = receipt;
+      const remote = record(receipt.remoteChild) ? receipt.remoteChild.threadId : undefined;
+      const linked =
+        typeof remote === 'string' &&
+        remote.length > 0 &&
+        typeof taskId === 'string' &&
+        taskId.includes('%3Aremote-delegate%3A');
       if (
         typeof taskId !== 'string' ||
         !taskId.startsWith('node:delegated-task:') ||
-        typeof childThreadId !== 'string' ||
-        !childThreadId.startsWith('thread:delegated-task:') ||
+        (!linked &&
+          (typeof childThreadId !== 'string' || !childThreadId.startsWith('thread:delegated-task:'))) ||
         !['preparing', 'queued', 'starting', 'running'].includes(String(status)) ||
         typeof next !== 'string' ||
         !next.includes('Completion wakes this thread') ||
         this.pending.has(taskId)
       )
         continue;
-      this.pending.set(taskId, childThreadId);
+      this.pending.set(taskId, String(linked ? remote : childThreadId));
       this.publish(this.pending.size);
     }
   }
@@ -137,10 +144,8 @@ export class DelegationWake {
   received(input: unknown) {
     if (!this.pending.size || typeof input !== 'string') return;
     const before = this.pending.size;
-    const reports =
-      /^Delegated task (node:delegated-task:\S+) .*?in child thread (thread:delegated-task:\S+) \[(?:completed|failed|cancelled|interrupted)\]:/gm;
-    for (const [, task, thread] of input.matchAll(reports)) {
-      if (this.pending.get(task) === thread) this.pending.delete(task);
+    for (const { task, thread } of reports(input)) {
+      if (!thread || this.pending.get(task) === thread) this.pending.delete(task);
     }
     if (this.pending.size !== before) this.publish(this.pending.size);
   }

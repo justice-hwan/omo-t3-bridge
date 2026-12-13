@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
+import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Catalog, decodeResult, type Tool } from './catalog';
 import { route, install, RequestedPanelLinks, type Pi } from './integration';
@@ -307,4 +308,80 @@ test('a missing requested link is appended once, only to the final successful as
   links.remember({ html: path });
   links.clear();
   expect(links.finish(answer)).toBeUndefined();
+});
+
+test('coordinator guidance is opt-in, reports stay read-only and native escape still wins', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'coord-modes-'));
+  try {
+    const f = fixture(),
+      x = install(f.pi, extension, self, randomUUID(), undefined, home);
+    x.refresh();
+    expect(route('coordinator: check this')).toBe('coordinator');
+    expect(route('/coordinator plan only')).toBe('coordinator');
+    expect(route('코디네이터 모드로 실행해 줘')).toBe('coordinator');
+    expect(route('코디네이터로 배정해 줘')).toBe('coordinator');
+    expect(route('코디네이터 모드 없이 진행')).toBe('normal');
+    expect(route('코디네이터로 native mass-ulw')).toBe('native');
+    expect(route('a note about coordinator')).toBe('normal');
+    expect(route('Delegated task node:delegated-task:x (coordinator) [completed]:')).toBe('notice');
+    const send = (v: unknown) => f.registered.get('omo_t3_workflow')!('id', v);
+    expect(x.guidance('코디네이터로 계획만 짜 줘', true)).toContain('definition.coordinator');
+    expect((await send({ action: 'start', definition: { key: 'none', nodes: [] } })).isError).toBeTrue();
+    const definition = {
+      key: 'plan',
+      coordinator: { verify: 'check a' },
+      nodes: [{ id: 'a', prompt: 'do A' }],
+    };
+    expect((await send({ action: 'save', definition })).isError).toBeTrue();
+    expect((await send({ action: 'start', definition })).content[0].text).toContain('Plan only');
+    const planned = await send({ action: 'plan', definition });
+    expect(planned.structuredContent.levels).toEqual([['a'], ['coordinator_review']]);
+    expect((await send({ action: 'overview' })).isError).toBeTrue();
+    expect(x.guidance('코디네이터 현황 알려줘', true)).toContain('action overview');
+    expect((await send({ action: 'overview' })).structuredContent.total).toBe(0);
+    expect((await send({ action: 'start', definition })).content[0].text).toContain('Status request');
+    expect(existsSync(join(home, '.t3'))).toBeFalse();
+    expect(x.guidance('coordinator: status', true)).toContain('action overview');
+    expect(x.guidance('코디네이터로 프로젝트별 진행 현황 알려줘', true)).toContain('action overview');
+    expect(x.guidance('코디네이터로 테스트해 줘. 완료되면 상태를 알려줘', true)).not.toContain(
+      'For project status use only'
+    );
+    expect((await send({ action: 'save', definition })).structuredContent.saved).toBe('plan');
+    expect(f.events.get('tool_call')!({ toolName: 'mcp__t3-code__t3_thread_launch' })?.block).toBeTrue();
+    x.guidance('프로젝트 상태 알려줘', true);
+    expect((await send({ action: 'overview' })).isError).toBeTrue();
+    x.guidance('mass ulw', true);
+    expect((await send({ action: 'run_saved', name: 'plan', key: 'new' })).content[0].text).toContain(
+      'matching coordinator'
+    );
+    expect(
+      x.guidance('설명해 줘. You are one T3 child. Work only on this assignment. Do not delegate.', true)
+    ).not.toContain('assigned T3 child');
+    x.guidance('plain', true);
+    expect((await send({ action: 'start', definition })).isError).toBeTrue();
+    expect((await send({ action: 'overview' })).isError).toBeTrue();
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+test('a linked T3 worker with a non-local ID still cannot start a nested graph', async () => {
+  const f = fixture(),
+    x = install(f.pi, extension, self, 'linked-' + randomUUID());
+  x.refresh();
+  expect(
+    x.guidance('You are one T3 child. Work only on this assignment. Do not delegate. Test coordinator.', true)
+  ).toContain('never delegate');
+  expect((await f.registered.get('omo_t3_workflow')!('id', { action: 'start' })).isError).toBeTrue();
+  expect(f.events.get('tool_call')!({ toolName: 'mcp__t3-code__delegate_task' })?.block).toBeTrue();
+});
+test('linked role preambles cannot hide an assignment or grant access to project summaries', async () => {
+  const f = fixture(),
+    x = install(f.pi, extension, self, 'linked-' + randomUUID());
+  x.refresh();
+  const msg =
+    'Act as the research sub-agent for this task.\n\nYou are one T3 child. Work only on this assignment. Do not delegate. Show DAG.';
+  expect(x.guidance(msg, true)).toContain('assigned T3 child');
+  expect(x.guidance('코디네이터 현황', true)).toContain('assigned T3 child');
+  const result = await f.registered.get('omo_t3_workflow')!('id', { action: 'overview' });
+  expect(result.isError).toBeTrue();
 });

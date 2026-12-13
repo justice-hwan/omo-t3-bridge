@@ -14,6 +14,9 @@
 !/dag-panel.ts
 !/integration.ts
 !/workflow.ts
+!/coordinator.ts
+!/coordinator.test.ts
+!/validation.ts
 !/bridge.test.ts
 !/bridge.process.test.ts
 !/dag-panel.test.ts

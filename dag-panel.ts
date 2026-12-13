@@ -191,6 +191,8 @@ function showSteps(a: Analysis) {
       if (n.model) meta.push('실행 모델 ' + txt(modelName(n.model)));
       else if (n.requested) meta.push('요청 모델 ' + txt(modelName(n.requested)));
       if (n.role && n.role !== 'general') meta.push(txt(n.role));
+      if (n.device) meta.push('기기 ' + txt(n.device));
+      if (n.workspace) meta.push('프로젝트 ' + txt(n.workspace));
       const rows: string[] = [];
       if (n.deps.length)
         rows.push(

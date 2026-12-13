@@ -17,6 +17,8 @@ export type Step = {
   title: string;
   deps: string[];
   role?: string;
+  device?: string;
+  workspace?: string;
   state: Job['state'] | 'paused' | 'blocked' | 'scheduled';
   attempt: number;
   requested?: string;
@@ -94,6 +96,10 @@ export function fromRun(r: Run, at = Date.now(), records: EvidenceMap = new Map(
         title: safeText(n.title, 60),
         deps: [...n.dependsOn],
         role: n.role,
+        ...(job.target ? { device: safeText(job.target.device) } : {}),
+        ...(job.target?.workspace || n.workspace
+          ? { workspace: safeText(job.target?.workspace ?? n.workspace!) }
+          : {}),
         state: job.state,
         attempt: job.attempt,
         requested: job.model ?? n.model ?? r.inheritedModel,

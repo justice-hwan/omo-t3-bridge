@@ -6,6 +6,14 @@ Run the bridge only with a trusted T3 Code host, OmO binary, Bun executable and 
 
 T3 workers typically share the parent's checkout. Give each writer a separate target. Avoid putting secrets in plans, titles, completion markers or examples. Use a disposable directory for the first test. The included synthetic tests do not need production credentials.
 
+## Distributed coordination
+
+The optional `$HOME/.t3/omo-bridge-coordinator.json` belongs on the parent machine. It must be a private regular file owned by you. Treat every device and workspace mapping as a decision to trust that destination. Only map disposable, isolated workspaces as `scratch`. Recheck the project IDs, branch and checkout before allowing edits. Never store credentials in this file.
+
+Each selected T3 destination receives its assignment and summaries from direct prerequisites. A reviewer receives the verification condition and evidence from all workers, which can span projects. Limit plans to data appropriate for every receiving account and machine. Project aliases, model names, evidence and T3 receipts can appear in private logs. A coordinator status request reads summaries across local parent journals.
+
+File ownership checks compare declared paths within a graph. They do not resolve filesystem aliases, enforce read-only access, inspect each tool argument or prevent edits by other graphs. A reported commit and a completed tool call cannot prove that a particular command ran or that a checkout is clean. Use T3 runtime permissions, isolated workspaces and independent acceptance checks. Disable automatic rework for risky or irreversible tasks.
+
 ## Local data
 
 The workflow journal under `$HOME/.t3/omo-bridge-workflows` can contain instructions, task plans, model identifiers, thread references, saved graphs and results. The DAG view can reveal project details through titles, labels, timings and model names even when the task body is omitted. Treat the entire directory and generated views as private.

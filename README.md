@@ -61,9 +61,56 @@ The instance ID is used to verify the parent and child provider. The host must p
 
 Open a **new thread** with the provider. Ask for `omo_features` with action `status`. Check the selected model and T3 tool availability before running a small graph. A version check alone cannot verify delegation.
 
+## Run a coordinator
+
+Start the request with `coordinator:` or `코디네이터로` in an OmO Bridge thread. The parent plans the work, delegates to T3 child threads, and adds a separate local reviewer after all workers pass. Defaults are local execution, the parent model and four concurrent workers.
+
+> Coordinator: plan only. Identify the files and checks needed for a login form change.
+
+> Coordinator: in this empty folder write the sum of 1 through 100 to sum.txt. Have a separate worker read it. The final reviewer should recalculate using the arithmetic series formula.
+
+> Coordinator status
+
+The status request reads local journals and groups runs by project. It includes recent run summaries. Manage each run from its own parent. Steer an active worker from there, or amend the graph after active assignments finish. Request the DAG to see device and workspace aliases in the local panel.
+
+### Optional machines and role models
+
+On the parent machine, create `$HOME/.t3/omo-bridge-coordinator.json` as a regular, owner-only file with mode `0600`. Without it, jobs stay local and inherit the parent model. Replace placeholders with values from T3 linked environments, projects and the OmO model catalog. Remove unused entries and keep credentials and paths out of this file.
+
+```json
+{
+  "machines": {
+    "local": { "slots": 12 },
+    "laptop": {
+      "environmentId": "linked-environment-id",
+      "slots": 4,
+      "projects": { "scratch": "disposable-project-id", "app": "application-project-id" }
+    }
+  },
+  "useRoleModels": true,
+  "roleModels": {
+    "implementation": "provider/code-model",
+    "research": "provider/research-model",
+    "test": "provider/test-model",
+    "review": "provider/review-model"
+  }
+}
+```
+
+> Coordinator: balance two independent arithmetic checks across local and laptop. Use no files or network. Recompute both results locally.
+
+- Each linked T3 destination needs `omo_bridge` and the assigned model. Automatic placement weighs reachable machines, resource pressure and remaining slots within this graph. Pinned machines and models have no silent substitute. Slots are per graph.
+- In `omo_t3_workflow`, `definition.coordinator` requires `verify` with an independent acceptance check. `project` groups runs for reporting. `devices` lists approved aliases. Set `roleModels: false` to inherit the parent model. A user-selected node model takes precedence. Leave one of the 256 nodes for the automatic reviewer.
+- A node's `device` defaults to `local`. Choose an alias or `auto` for distributed work. `workspace` names a mapped T3 project. Omitting it on a remote machine requires a mapped `scratch` project for self-contained read-only checks. Remote edits require a different mapped workspace and a full Git `baseCommit`. Use the same pin across a workspace. Workers are instructed to check HEAD before edits. A different reported hash blocks acceptance.
+- Declare exclusive relative paths in `writes` for editing tasks. Overlapping declarations in a workspace block dispatch. These instructions rely on worker cooperation. T3 and OmO enforce runtime permissions. There is no remote worktree creation, file synchronization or automatic merge.
+- For one scalar output set the node's `resultType` to `sha256`, `integer` or `boolean`. The bridge validates and forwards the marked result separately from the evidence. Ambiguous or missing values require review. Ordinary response text and tool logs are excluded.
+- After a T3 wake, the bridge checks the actual run and model, completed tool activity, a short evidence line and the final marker. A reviewer can request one evidence-backed correction of a specific local shared implementation. Only its dependent local read-only checks and the final reviewer repeat with it. Additional affected writers or remote dependencies block automatic rework. Set `maxRework: 0` to disable it. Uncertain submissions are never replayed automatically.
+
+The OmO binary, bridge, private policy and journals are separate. Changing the policy during a run stops new dispatches. Restore the original policy to continue or use a fresh graph. Check compatibility after OmO upgrades as described below.
+
 ## Behavior and limits
 
-- The default parallelism is 12. The schema accepts 1–64 concurrent tasks and up to 256 nodes. Provider limits, quota and available resources still apply.
+- Plain `mass ulw` defaults to 12 concurrent tasks. The schema accepts 1–64 concurrent tasks and up to 256 nodes. Provider limits, quota and available resources still apply.
 - The coordinator waits for T3 completion notifications. It verifies each child, run, model and final marker before releasing successors. Review unresolved receipts before retrying.
 - Workers use the parent model by default. A category provides task guidance. Shared workspaces are the default, so assign distinct output files to concurrent writers.
 - The panel refreshes on workflow transitions when T3 rereads the file. Completion delivery, verification and rendering take time. The file does not poll. A chat embed or an external file viewer may remain static.
