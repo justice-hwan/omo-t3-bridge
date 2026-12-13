@@ -1,0 +1,16 @@
+{
+  "name": "omo-t3-bridge",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit && bun test",
+    "test": "bun test",
+    "build": "mkdir -p dist && bun build bridge.ts --target=bun --format=esm --outfile=dist/omo-t3-bridge.ts && chmod 700 dist/omo-t3-bridge.ts",
+    "test:installer": "bun run build && python3 -B tests/installer.py",
+    "check:public": "python3 -B scripts/check-public.py"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "5.9.3"
+  },
+  "description": "Unofficial OmO bridge for T3 Code using Pi RPC and T3-managed subagents"
+}
